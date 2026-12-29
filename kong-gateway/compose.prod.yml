@@ -1,0 +1,68 @@
+# DB-less Kong. Only the proxy is published, on the loopback: put a load balancer
+# that terminates TLS in front. The Admin API is reachable only inside the container.
+name: kong-gateway-prod
+
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
+
+services:
+  proxy:
+    image: kong:3.9
+    restart: unless-stopped
+    environment:
+      KONG_DATABASE: "off"
+      KONG_DECLARATIVE_CONFIG: /etc/kong/declarative/kong.yml
+      KONG_PREFIX: /var/run/kong
+      KONG_PROXY_LISTEN: 0.0.0.0:8000
+      KONG_ADMIN_LISTEN: 127.0.0.1:8001
+      KONG_ADMIN_GUI_LISTEN: "off"
+      KONG_STATUS_LISTEN: 0.0.0.0:8100
+      KONG_NGINX_WORKER_PROCESSES: ${KONG_WORKERS:-2}
+    volumes:
+      - ./kong.yml:/etc/kong/declarative/kong.yml:ro
+    ports:
+      - "127.0.0.1:${WEB_PORT:-8000}:8000"
+    read_only: true
+    # 1001 is the kong user of the image.
+    tmpfs:
+      - /tmp
+      - /var/run/kong:uid=1001,gid=1001
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    logging: *logging
+    healthcheck:
+      test: ["CMD", "kong", "health"]
+      interval: 10s
+      start_interval: 2s
+      start_period: 30s
+      timeout: 10s
+      retries: 5
+    depends_on:
+      upstream:
+        condition: service_healthy
+
+  upstream:
+    image: nginxinc/nginx-unprivileged:1.30-alpine
+    restart: unless-stopped
+    volumes:
+      - ./upstream.conf:/etc/nginx/conf.d/default.conf:ro
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    logging: *logging
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/"]
+      interval: 10s
+      start_interval: 1s
+      start_period: 10s
+      timeout: 3s
+      retries: 3
