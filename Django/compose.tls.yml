@@ -1,0 +1,11 @@
+# TLS in the bundled nginx:
+#   docker compose -f compose.prod.yml -f compose.tls.yml up -d --build --wait
+# Put fullchain.pem and privkey.pem in ./certs (never commit them).
+services:
+  proxy:
+    ports: !override
+      - "${TLS_BIND:-0.0.0.0}:${HTTP_PORT:-80}:8080"
+      - "${TLS_BIND:-0.0.0.0}:${HTTPS_PORT:-443}:8443"
+    volumes:
+      - ./nginx/tls.conf:/etc/nginx/conf.d/default.conf:ro
+      - ./certs:/etc/nginx/certs:ro
