@@ -1,0 +1,16 @@
+# Environment files; only the examples are committed.
+.env
+.env.*
+!.env.example
+
+# Certificates and keys
+certs/
+*.pem
+*.key
+*.crt
+*.p12
+*.pfx
+
+# Local
+.DS_Store
+*.log

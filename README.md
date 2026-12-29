@@ -1,89 +1,68 @@
-<div class="markdown prose w-full break-words dark:prose-invert dark">
-   <p>Based on the folder structure you provided in the image, this project appears to be a setup for deploying multiple applications using Docker, including technologies like Django, Laravel, Next.js, Node.js, and React.js. Below is a suggested outline of what the <code>README.md</code> file for this "Dockerize Everything" project could include:</p>
-   <hr>
-   <h1>Dockerize Everything</h1>
-   <p>This project provides Docker configurations for various popular frameworks like Django, Laravel, Next.js, Node.js, and React.js. Each framework has its own <code>Dockerfile</code> and <code>docker-compose</code> configuration files for both development and production environments.</p>
-   <h2>Directory Structure</h2>
-   <pre class="!overflow-visible"><div class="dark bg-gray-950 contain-inline-size rounded-md border-[0.5px] border-token-border-medium relative"><div class="sticky top-9 md:top-[5.75rem]"><div class="absolute bottom-0 right-2 flex h-9 items-center"><div class="flex items-center rounded bg-token-main-surface-secondary px-2 font-sans text-xs text-token-text-secondary"><span class="" data-state="closed"></span></div></div></div><div class="overflow-y-auto p-4" dir="ltr"><code class="!whitespace-pre hljs language-bash">dockerize-everythings/
-│
-├── Django/
-│   ├── .<span class="hljs-built_in">env</span>
-│   ├── docker-compose.yml
-│   ├── docker-compose.prod.yml
-│   └── Dockerfile
-│
-├── Laravel/
-│   ├── .<span class="hljs-built_in">env</span>
-│   ├── docker-compose.yml
-│   ├── docker-compose.prod.yml
-│   └── Dockerfile
-│
-├── NextJs/
-│   ├── docker-compose.yml
-│   ├── docker-compose.prod.yml
-│   └── Dockerfile
-│
-├── NodeJs/
-│   ├── docker-compose.yml
-│   ├── docker-compose.prod.yml
-│   └── Dockerfile
-│
-└── ReactJs/
-    ├── docker-compose.yml
-    ├── Dockerfile
-    ├── nginx/
-    │   └── nginx.conf
-    └── README.md
-</code></div></div></pre>
-   <h2>Installation</h2>
-   <ol>
-      <li>
-         <p><strong>Install Docker and Docker Compose</strong>: Ensure that Docker and Docker Compose are installed on your system.</p>
-      </li>
-      <li>
-         <p><strong>Configure Environment</strong>: Create a <code>.env</code> file for each service if needed, or adjust the existing <code>.env</code> files in the respective directories.</p>
-      </li>
-      <li>
-         <p><strong>Run Docker Compose</strong>:</p>
-         <ul>
-            <li>
-               To run in development mode:
-               <pre class="!overflow-visible"><div class="dark bg-gray-950 contain-inline-size rounded-md border-[0.5px] border-token-border-medium relative"><div class="sticky top-9 md:top-[5.75rem]"><div class="absolute bottom-0 right-2 flex h-9 items-center"><div class="flex items-center rounded bg-token-main-surface-secondary px-2 font-sans text-xs text-token-text-secondary"><span class="" data-state="closed"></span></div></div></div><div class="overflow-y-auto p-4" dir="ltr"><code class="!whitespace-pre hljs language-bash">docker-compose up
-</code></div></div></pre>
-            </li>
-            <li>
-               To run in production mode:
-               <pre class="!overflow-visible"><div class="dark bg-gray-950 contain-inline-size rounded-md border-[0.5px] border-token-border-medium relative"><div class="sticky top-9 md:top-[5.75rem]"><div class="absolute bottom-0 right-2 flex h-9 items-center"><div class="flex items-center rounded bg-token-main-surface-secondary px-2 font-sans text-xs text-token-text-secondary"><span class="" data-state="closed"></span></div></div></div><div class="overflow-y-auto p-4" dir="ltr"><code class="!whitespace-pre hljs language-bash">docker-compose -f docker-compose.prod.yml up -d
-</code></div></div></pre>
-            </li>
-         </ul>
-      </li>
-   </ol>
-   <h2>Service Descriptions</h2>
-   <h3>Django</h3>
-   <p>The Docker configuration for the Django application includes:</p>
-   <ul>
-      <li><code>docker-compose.yml</code>: For development environment.</li>
-      <li><code>docker-compose.prod.yml</code>: For production environment.</li>
-      <li><code>Dockerfile</code>: Defines the Docker setup for the Django app.</li>
-   </ul>
-   <h3>Laravel</h3>
-   <p>The Docker configuration for Laravel is similar, including:</p>
-   <ul>
-      <li><code>.env</code>: Environment file to configure Laravel's environment variables.</li>
-      <li><code>docker-compose.yml</code>: Development setup.</li>
-      <li><code>docker-compose.prod.yml</code>: Production setup.</li>
-      <li><code>Dockerfile</code>: Defines Docker setup for the Laravel app.</li>
-   </ul>
-   <h3>NextJs, NodeJs, ReactJs</h3>
-   <p>Each of these applications follows the same structure, with <code>docker-compose.yml</code> files for development and production, along with <code>Dockerfile</code> to define the Docker environment for each application.</p>
-   <h3>Nginx (for ReactJs)</h3>
-   <p>The <code>nginx/</code> folder inside the <code>ReactJs</code> directory contains the <code>nginx.conf</code> file, which configures Nginx to serve the React.js application in production.</p>
-   <h2>Notes</h2>
-   <ul>
-      <li><strong>Development environment</strong>: The development configuration uses <code>docker-compose.yml</code> to spin up containers with development settings.</li>
-      <li><strong>Production environment</strong>: The production configuration uses <code>docker-compose.prod.yml</code> and spins up the containers with optimized settings for production (running in detached mode with <code>-d</code>).</li>
-   </ul>
-   <hr>
-   <p>You can adjust this README content based on your project's specific requirements.</p>
-</div>
+# Dockerize Everything
+
+[![CI](https://github.com/nguyenlongnhat238/dockerize-everything/actions/workflows/ci.yml/badge.svg)](https://github.com/nguyenlongnhat238/dockerize-everything/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+
+Docker setups for existing projects: copy the content of a folder into your project root and run
+Docker Compose. Each one has a development stack with live reload and a production stack.
+
+## Stacks
+
+Ports are the defaults on `127.0.0.1`.
+
+| Folder | Services | Development | Production |
+|---|---|---|---|
+| [Angular](Angular) | web (nginx in production) | 4200 | 8080 |
+| [ReactJs](ReactJs) | web (nginx in production) | 5173 | 8080 |
+| [NextJs](NextJs) | web | 3000 | 3000 |
+| [NodeJs](NodeJs) | web, MongoDB; worker and RabbitMQ with the `queue` profile | 3000, 15672 | 3000 |
+| [Django](Django) | proxy, web, worker, beat, migrate, PostgreSQL, Redis | 8000 | 8000, or 80 and 443 with TLS |
+| [Laravel](Laravel) | proxy, web, worker, scheduler, migrate, MySQL, Redis; Vite and phpMyAdmin in development | 8000, 5173, 8081 | 8000 |
+| [kong-gateway](kong-gateway) | proxy, demo upstream; PostgreSQL in database mode | 8000, 8001, 8002, 8100 | 8000 |
+
+Node 24, Python 3.14, PHP 8.5, nginx 1.30, PostgreSQL 18, MySQL 8.4, MongoDB 8, Redis 8,
+RabbitMQ 4, Kong 3.9.
+
+## Quick start
+
+You need Docker with Compose 2.24 or newer.
+
+```bash
+git clone https://github.com/nguyenlongnhat238/dockerize-everything.git
+cp -R dockerize-everything/ReactJs/. my-app/     # read the stack's README first
+cd my-app
+docker compose up --build
+```
+
+The copy includes `README.md`, `.env.example` and `.dockerignore`: make sure it does not
+replace files you want to keep.
+
+## Conventions
+
+- `compose.yml` is for development, `compose.prod.yml` for production.
+- Services are named by role; no `container_name`.
+- Development has throwaway defaults. Production refuses to start without its secrets.
+- Built images are multi-stage, pinned to a version, run as a non-root user and have a health
+  check. Dependencies are installed from the lockfile before the source is copied.
+- In production only the entry point is published, on `127.0.0.1`. Databases and Redis publish
+  nothing.
+- Production application containers drop all capabilities and use a read-only filesystem; logs
+  are rotated.
+- These are single-host setups. Backups, monitoring and TLS certificates are yours to add.
+
+## Smoke test
+
+Creates a new project with the framework's official generator, copies the template in, builds
+both stacks and sends real requests. It needs Docker and Bash on Linux; the container that
+sends the requests uses the host network.
+
+```bash
+scripts/smoke-test.sh Django
+```
+
+Set `KEEP_WORK=1` to keep the generated project. CI runs it for every stack on pull requests,
+on `master` and once a week.
+
+## License
+
+[MIT](LICENSE)

@@ -1,0 +1,110 @@
+# Production: put a proxy that terminates TLS in front of `web`.
+# Add the queue with `docker compose -f compose.prod.yml --profile queue up -d`.
+name: node-app-prod
+
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
+
+x-app: &app
+  image: ${APP_IMAGE:-node-app:latest}
+  build:
+    context: .
+    target: production
+  restart: unless-stopped
+  init: true
+  environment:
+    MONGODB_URI: mongodb://db:27017/${MONGO_DATABASE:-app}?authSource=admin
+    MONGO_USER: ${MONGO_USER:?}
+    MONGO_PASSWORD: ${MONGO_PASSWORD:?}
+    RABBITMQ_HOST: rabbitmq
+    RABBITMQ_USER: ${RABBITMQ_USER:-}
+    RABBITMQ_PASSWORD: ${RABBITMQ_PASSWORD:-}
+  read_only: true
+  tmpfs:
+    - /tmp
+  cap_drop:
+    - ALL
+  security_opt:
+    - no-new-privileges:true
+  logging: *logging
+
+services:
+  web:
+    <<: *app
+    ports:
+      - "127.0.0.1:${WEB_PORT:-3000}:3000"
+    depends_on:
+      db:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+        required: false
+
+  worker:
+    <<: *app
+    profiles: [queue]
+    command: ["node", "src/worker.js"]
+    healthcheck:
+      disable: true
+    depends_on:
+      db:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+
+  db:
+    image: mongo:8
+    restart: unless-stopped
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: ${MONGO_USER:?}
+      MONGO_INITDB_ROOT_PASSWORD: ${MONGO_PASSWORD:?}
+    volumes:
+      - db_data:/data/db
+      - db_config:/data/configdb
+    security_opt:
+      - no-new-privileges:true
+    logging: *logging
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+      interval: 10s
+      timeout: 10s
+      start_period: 30s
+      retries: 6
+
+  rabbitmq:
+    image: rabbitmq:4-management-alpine
+    profiles: [queue]
+    restart: unless-stopped
+    hostname: rabbitmq
+    environment:
+      # Compose interpolates inactive profiles too, so the check happens at start.
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_USER:-}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD:-}
+    entrypoint:
+      - sh
+      - -c
+      - |
+        if [ -z "$$RABBITMQ_DEFAULT_USER" ] || [ -z "$$RABBITMQ_DEFAULT_PASS" ]; then
+          echo "Set RABBITMQ_USER and RABBITMQ_PASSWORD to use the queue profile" >&2
+          exit 1
+        fi
+        exec docker-entrypoint.sh rabbitmq-server
+    volumes:
+      - rabbitmq_data:/var/lib/rabbitmq
+    security_opt:
+      - no-new-privileges:true
+    logging: *logging
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "check_port_connectivity"]
+      interval: 10s
+      timeout: 10s
+      start_period: 30s
+      retries: 6
+
+volumes:
+  db_data:
+  db_config:
+  rabbitmq_data:

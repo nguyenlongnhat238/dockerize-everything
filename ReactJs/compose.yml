@@ -1,0 +1,18 @@
+# Development: the source is mounted and the dev server reloads on change.
+name: react-app
+
+services:
+  web:
+    build:
+      context: .
+      target: dev
+      args:
+        APP_UID: ${APP_UID:-1000}
+        APP_GID: ${APP_GID:-1000}
+    init: true
+    volumes:
+      - .:/app
+      # Keeps the container's node_modules apart from the one on the host.
+      - /app/node_modules
+    ports:
+      - "127.0.0.1:${WEB_PORT:-5173}:5173"

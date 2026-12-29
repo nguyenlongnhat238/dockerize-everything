@@ -1,0 +1,13 @@
+.git
+.github
+node_modules
+coverage
+**/.env*
+**/*.pem
+**/*.key
+certs
+Dockerfile
+.dockerignore
+compose*.yml
+npm-debug.log*
+**/.npmrc

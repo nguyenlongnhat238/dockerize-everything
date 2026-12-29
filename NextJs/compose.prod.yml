@@ -1,0 +1,30 @@
+# Production: the standalone Next.js server. Put a proxy that terminates TLS in front.
+name: next-app-prod
+
+services:
+  web:
+    image: ${APP_IMAGE:-next-app:latest}
+    build:
+      context: .
+      target: production
+      args:
+        NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-}
+    restart: unless-stopped
+    init: true
+    environment:
+      HEALTHCHECK_PATH: ${HEALTHCHECK_PATH:-/}
+    ports:
+      - "127.0.0.1:${WEB_PORT:-3000}:3000"
+    read_only: true
+    tmpfs:
+      - /tmp
+      - /app/.next/cache:uid=1000,gid=1000
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"

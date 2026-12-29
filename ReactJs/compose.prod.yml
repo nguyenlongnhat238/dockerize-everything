@@ -1,0 +1,26 @@
+# Production: static files served by nginx. Put a proxy that terminates TLS in front.
+name: react-app-prod
+
+services:
+  web:
+    image: ${APP_IMAGE:-react-app:latest}
+    build:
+      context: .
+      target: production
+      args:
+        VITE_API_URL: ${VITE_API_URL:-}
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:${WEB_PORT:-8080}:8080"
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
