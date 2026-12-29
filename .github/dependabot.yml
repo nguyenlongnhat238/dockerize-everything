@@ -7,6 +7,18 @@ updates:
       images: { patterns: ["*"] }
   - package-ecosystem: docker-compose
     directories: ["/Django", "/Laravel", "/NodeJs", "/kong-gateway"]
+    ignore:
+      # A new major version cannot read the existing data volume without a migration.
+      - dependency-name: postgres
+        update-types: ["version-update:semver-major"]
+      - dependency-name: mongo
+        update-types: ["version-update:semver-major"]
+      # 8.4 is the long-term support release.
+      - dependency-name: mysql
+        update-types: ["version-update:semver-major", "version-update:semver-minor"]
+      # Odd minor versions are the mainline branch of nginx; these stacks follow stable.
+      - dependency-name: nginxinc/nginx-unprivileged
+        update-types: ["version-update:semver-minor"]
     schedule: { interval: monthly }
     groups:
       images: { patterns: ["*"] }
