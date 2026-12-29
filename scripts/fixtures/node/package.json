@@ -1,0 +1,13 @@
+{
+  "name": "smoke-api",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node src/server.js"
+  },
+  "dependencies": {
+    "amqplib": "^2.4.5",
+    "mongodb": "^8.0.0"
+  }
+}
