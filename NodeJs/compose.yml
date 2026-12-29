@@ -48,7 +48,7 @@ services:
         condition: service_healthy
 
   db:
-    image: mongo:8
+    image: mongo:9
     environment:
       MONGO_INITDB_ROOT_USERNAME: ${MONGO_USER:-dev}
       MONGO_INITDB_ROOT_PASSWORD: ${MONGO_PASSWORD:-dev}

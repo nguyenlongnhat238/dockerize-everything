@@ -68,7 +68,7 @@ services:
     depends_on: *backends
 
   db:
-    image: postgres:18-alpine
+    image: postgres:19-alpine
     environment:
       POSTGRES_USER: ${POSTGRES_USER:-django}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-dev}

@@ -51,7 +51,7 @@ services:
         condition: service_healthy
 
   db:
-    image: postgres:18-alpine
+    image: postgres:19-alpine
     restart: unless-stopped
     environment:
       POSTGRES_DB: ${KONG_PG_DATABASE:-kong}
@@ -66,7 +66,7 @@ services:
       retries: 20
 
   upstream:
-    image: nginxinc/nginx-unprivileged:1.30-alpine
+    image: nginxinc/nginx-unprivileged:1.31-alpine
     volumes:
       - ./upstream.conf:/etc/nginx/conf.d/default.conf:ro
     healthcheck:

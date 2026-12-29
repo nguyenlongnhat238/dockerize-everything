@@ -72,7 +72,7 @@ services:
     depends_on: *backends
 
   proxy:
-    image: nginxinc/nginx-unprivileged:1.30-alpine
+    image: nginxinc/nginx-unprivileged:1.31-alpine
     ports:
       - "127.0.0.1:${WEB_PORT:-8000}:8080"
     volumes:
@@ -115,7 +115,7 @@ services:
         condition: service_completed_successfully
 
   db:
-    image: mysql:8.4
+    image: mysql:26.10
     environment:
       MYSQL_DATABASE: ${DB_DATABASE:-laravel}
       MYSQL_USER: ${DB_USERNAME:-laravel}

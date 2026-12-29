@@ -47,7 +47,7 @@ services:
         condition: service_healthy
 
   upstream:
-    image: nginxinc/nginx-unprivileged:1.30-alpine
+    image: nginxinc/nginx-unprivileged:1.31-alpine
     restart: unless-stopped
     volumes:
       - ./upstream.conf:/etc/nginx/conf.d/default.conf:ro
