@@ -1,0 +1,17 @@
+version: 2
+updates:
+  - package-ecosystem: docker
+    directories: ["/Angular", "/Django", "/Laravel", "/NextJs", "/NodeJs", "/ReactJs"]
+    schedule: { interval: monthly }
+    groups:
+      images: { patterns: ["*"] }
+  - package-ecosystem: docker-compose
+    directories: ["/Django", "/Laravel", "/NodeJs", "/kong-gateway"]
+    schedule: { interval: monthly }
+    groups:
+      images: { patterns: ["*"] }
+  - package-ecosystem: github-actions
+    directory: /
+    schedule: { interval: monthly }
+    groups:
+      actions: { patterns: ["*"] }

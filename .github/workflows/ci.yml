@@ -1,0 +1,47 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [master]
+  schedule:
+    # Weekly, to catch changes in the base images and generators.
+    - cron: "0 3 * * 1"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - name: Hadolint
+        run: |
+          for file in */Dockerfile; do
+            echo "$file"
+            docker run --rm -i hadolint/hadolint:v2.14.0-alpine hadolint - < "$file"
+          done
+      - name: ShellCheck
+        run: >-
+          docker run --rm -v "$PWD:/mnt:ro" koalaman/shellcheck:v0.11.0
+          scripts/smoke-test.sh scripts/check-compose.sh
+      - name: Validate the Compose files
+        run: scripts/check-compose.sh
+
+  smoke:
+    needs: lint
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        stack: [Angular, Django, Laravel, NextJs, NodeJs, ReactJs, kong-gateway]
+    steps:
+      - uses: actions/checkout@v7
+      - run: scripts/smoke-test.sh "${{ matrix.stack }}"
