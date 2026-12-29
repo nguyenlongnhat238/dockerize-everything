@@ -1,0 +1,15 @@
+.git
+.github
+.angular
+node_modules
+dist
+coverage
+**/.env*
+**/*.pem
+**/*.key
+certs
+Dockerfile
+.dockerignore
+compose*.yml
+npm-debug.log*
+**/.npmrc
